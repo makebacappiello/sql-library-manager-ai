@@ -1,4 +1,3 @@
-var createError = require("http-errors");
 var express = require("express");
 var path = require("path");
 var cookieParser = require("cookie-parser");
@@ -44,18 +43,28 @@ app.use("/users", usersRouter);
 
 // catch 404 and forward to error handler
 app.use(function (req, res, next) {
-  next(createError(404));
+  const error = new Error("The requested resource could not be found.");
+  error.status = 404;
+  next(error);
 });
 
 // error handler
 app.use(function (err, req, res, next) {
-  // set locals, only providing error in development
-  res.locals.message = err.message;
-  res.locals.error = req.app.get("env") === "development" ? err : {};
+  // If the error has no status, give it 500
+  if (!err.status) {
+    err.status = 500;
+  }
+  // If the error has no message, give it a friendly one
+  if (!err.message) {
+    err.message = "An unexpected error occurred on the server.";
+  }
 
-  // render the error page
-  res.status(err.status || 500);
-  res.render("error");
+  // Print the status and message in the terminal
+  console.error(`Error Status: ${err.status}, Message: ${err.message}`);
+
+  // Show the error page and hand the error to it
+  res.status(err.status);
+  res.render("error", { err });
 });
 
 module.exports = app;
