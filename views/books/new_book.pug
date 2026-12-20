@@ -2,17 +2,22 @@ extends ../layout
 block content
     h1 New Book
     form(method="POST", action="/books/new")
+        if errors
+            h2.error Ooooop!
+            ul.error
+                each error in errors
+                    li= error.message
         p
             label(for="title") Title
-            input(type="text", name="title", id="title")
+            input(type="text", name="title", id="title", value=book.title)
         p
             label(for="author") Author
-            input(type="text", name="author", id="author")
+            input(type="text", name="author", id="author", value=book.author)
         p
             label(for="genre") Genre
-            input(type="text", name="genre", id="genre")
+            input(type="text", name="genre", id="genre", value=book.genre)
         p
             label(for="first_published") First Published
-            input(type="text", name="first_published", id="first_published")
+            input(type="text", name="first_published", id="first_published", value=book.first_published)
         p
             input(type="submit", value="Create New Book")
