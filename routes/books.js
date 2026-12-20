@@ -16,4 +16,9 @@ router.get("/", async (req, res, next) => {
   }
 });
 
+//Get the form to create a new book
+router.get("/new", (req, res) => {
+  res.render("books/new_book");
+});
+
 module.exports = router;
