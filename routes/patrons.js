@@ -46,4 +46,55 @@ router.post("/new", async (req, res, next) => {
   }
 });
 
+// GET patron by ID
+router.get("/:id", async (req, res, next) => {
+  try {
+    // Find the patron by its ID
+    const patron = await Patron.findByPk(req.params.id);
+
+    if (patron) {
+      // Render the update patron form if the patron is found
+      res.render("patrons/update_patron", { patron });
+    } else {
+      // If the patron is not found, create a 404 error
+      const error = new Error("Patron not found");
+      error.status = 404;
+      throw error;
+    }
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT update patron by ID
+router.put("/:id", async (req, res, next) => {
+  try {
+    // Find the patron by its ID
+    const patron = await Patron.findByPk(req.params.id);
+
+    if (patron) {
+      // If the patron is found, update it with req.body
+      await patron.update(req.body);
+      res.redirect("/patrons"); // Redirect to /patrons after successful update
+    } else {
+      // If the patron is not found, create a 404 error
+      const error = new Error("Patron not found");
+      error.status = 404;
+      throw error;
+    }
+  } catch (error) {
+    if (error.name === "SequelizeValidationError") {
+      // If validation error, render the form again with error messages
+      req.body.id = req.params.id; // Preserve the patron ID for the form's action
+      res.render("patrons/update_patron", {
+        errors: error.errors,
+        patron: req.body,
+      });
+    } else {
+      // Pass other errors to the error handler
+      next(error);
+    }
+  }
+});
+
 module.exports = router;
