@@ -1,0 +1,27 @@
+extends ../layout
+
+block content
+    h1 New Patron
+    form(method="POST", action="/patrons/new")
+        if errors
+            h2.error Oooops!
+            ul.error
+                each error in errors
+                    li= error.message
+        p
+            label(for="first_name") First Name
+            input(type="text", name="first_name", id="first_name", value=patron.first_name)
+        p
+            label(for="last_name") Last Name
+            input(type="text", name="last_name", id="last_name", value=patron.last_name)
+        p
+            label(for="address") Address
+            input(type="text", name="address", id="address", value=patron.address)
+        p
+            label(for="email") Email
+            input(type="text", name="email", id="email", value=patron.email)
+        p
+            label(for="zip_code") Zip Code
+            input(type="text", name="zip_code", id="zip_code", value=patron.zip_code)
+        p
+            input(type="submit", value="Create New Patron")
