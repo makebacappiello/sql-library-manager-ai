@@ -5,7 +5,7 @@ var logger = require("morgan");
 
 var indexRouter = require("./routes/index");
 var booksRouter = require("./routes/books");
-
+var methodOverride = require("method-override");
 var usersRouter = require("./routes/users");
 
 var app = express();
@@ -39,6 +39,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
+app.use(methodOverride("_method")); // Use method-override middleware
 
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
