@@ -137,4 +137,55 @@ router.post("/new", async (req, res, next) => {
   }
 });
 
+// GET return loan form
+router.get("/:id/return", async (req, res, next) => {
+  try {
+    // Find the loan by its ID, including associated Book and Patron
+    const loan = await Loan.findByPk(req.params.id, {
+      include: [Book, Patron],
+    });
+
+    // Get today's date as a YYYY-MM-DD string
+    const today = new Date().toISOString().split("T")[0];
+
+    if (loan) {
+      // If the loan is found, render the return_book view
+      res.render("loans/return_book", { loan, today });
+    } else {
+      // If the loan is not found, create a 404 error
+      const error = new Error("Loan not found");
+      error.status = 404;
+      throw error;
+    }
+  } catch (error) {
+    // Pass any errors to the error handler
+    next(error);
+  }
+});
+
+// POST return book (set returned_on to today)
+router.post("/:id/return", async (req, res, next) => {
+  try {
+    // Find the loan by its ID
+    const loan = await Loan.findByPk(req.params.id);
+
+    // Get today's date as a YYYY-MM-DD string
+    const today = new Date().toISOString().split("T")[0];
+
+    if (loan) {
+      // If the loan is found, mark it as returned today
+      await loan.update({ returned_on: today });
+      res.redirect("/loans");
+    } else {
+      // If the loan is not found, create a 404 error
+      const error = new Error("Loan not found");
+      error.status = 404;
+      throw error;
+    }
+  } catch (error) {
+    // Pass any errors to the error handler
+    next(error);
+  }
+});
+
 module.exports = router;
