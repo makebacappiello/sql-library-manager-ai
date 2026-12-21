@@ -51,4 +51,90 @@ router.get("/overdue", async (req, res, next) => {
   }
 });
 
+// GET new loan form (books not checked out, patrons sorted by library_id)
+router.get("/new", async (req, res, next) => {
+  try {
+    // Find all loans that are still out
+    const activeLoans = await Loan.findAll({
+      where: { returned_on: null },
+    });
+
+    // Make a list of the ids of books that are checked out
+    const loanedBookIds = activeLoans.map((loan) => loan.book_id);
+
+    // Find books that are not checked out, sorted by title
+    const books = await Book.findAll({
+      where: { id: { [Op.notIn]: loanedBookIds } },
+      order: [["title", "ASC"]],
+    });
+
+    // Find all patrons, sorted by library_id
+    const patrons = await Patron.findAll({
+      order: [["library_id", "ASC"]],
+    });
+
+    res.render("loans/new_loan", { books, patrons });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST create new loan
+router.post("/new", async (req, res, next) => {
+  try {
+    // Find the book and patron by their IDs
+    const book = await Book.findByPk(req.body.book_id);
+    const patron = await Patron.findByPk(req.body.patron_id);
+
+    // If either book or patron is not found, show the form again with an error
+    if (!book || !patron) {
+      // Find all loans that are still out
+      const activeLoans = await Loan.findAll({
+        where: { returned_on: null },
+      });
+
+      // Make a list of the ids of books that are checked out
+      const loanedBookIds = activeLoans.map((loan) => loan.book_id);
+
+      // Find books that are not checked out, sorted by title
+      const books = await Book.findAll({
+        where: { id: { [Op.notIn]: loanedBookIds } },
+        order: [["title", "ASC"]],
+      });
+
+      // Find all patrons, sorted by library_id
+      const patrons = await Patron.findAll({
+        order: [["library_id", "ASC"]],
+      });
+
+      const errors = [];
+      if (!book) errors.push({ message: "Please choose a valid book" });
+      if (!patron) errors.push({ message: "Please choose a valid patron" });
+
+      return res.render("loans/new_loan", { books, patrons, errors });
+    }
+
+    // Get today's date as a YYYY-MM-DD string
+    const today = new Date().toISOString().split("T")[0];
+
+    // Calculate the return_by date (7 days later)
+    const returnByDate = new Date();
+    returnByDate.setDate(returnByDate.getDate() + 7);
+    const return_by = returnByDate.toISOString().split("T")[0];
+
+    // Add loaned_on and return_by to req.body
+    req.body.loaned_on = today;
+    req.body.return_by = return_by;
+
+    // Create the new loan
+    await Loan.create(req.body);
+
+    // Redirect to /loans after successful creation
+    res.redirect("/loans");
+  } catch (error) {
+    // Pass any errors to the error handler
+    next(error);
+  }
+});
+
 module.exports = router;

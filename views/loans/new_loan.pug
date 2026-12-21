@@ -1,0 +1,23 @@
+extends ../layout
+block content
+    h1 Create New Loan
+    form(method="POST", action="/loans/new")
+        div.form-group
+            label(for="book_id") Book:
+            select(name="book_id", id="book_id")
+                option(value="", disabled selected) -- Select a Book --
+                each book in books
+                    option(value=book.id)= book.title
+        div.form-group
+            label(for="patron_id") Patron:
+            select(name="patron_id", id="patron_id")
+                option(value="", disabled selected) -- Select a Patron --
+                each patron in patrons
+                    option(value=patron.id)= patron.first_name + ' ' + patron.last_name
+        div.form-group
+            label(for="loaned_on") Loaned On:
+            input(type="date", name="loaned_on", id="loaned_on")
+        div.form-group
+            label(for="return_by") Return By:
+            input(type="date", name="return_by", id="return_by")
+        button(type="submit") Create Loan
