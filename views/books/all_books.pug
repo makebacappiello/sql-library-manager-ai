@@ -3,7 +3,10 @@ extends ../layout
 block content
     h1 Books
     div.create-search-container
-        a.button(href="/books/new") Create New Book
+        a(href="/books/new" class="button") Create New Book
+        form(method="get")
+            input(type="search", id="search", name="search", placeholder="Search...", value=search)
+            button(type="submit", class="search-btn") Search
     table
         thead
             tr

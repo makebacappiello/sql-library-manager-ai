@@ -1,17 +1,32 @@
 const express = require("express");
 const { Book } = require("../models");
+//used https://sequelize.org/docs/v6/core-concepts/model-querying-basics/#Operators for this part
+const { Op } = require("sequelize");
 
 const router = express.Router();
 
 // GET all books
 router.get("/", async (req, res, next) => {
-  //show the list of books.
   try {
-    const books = await Book.findAll();
-    //rendering the view:
-    res.render("books/all_books", { books });
+    // Get the search word from req.query.search or default to an empty string
+    const search = req.query.search || "";
+
+    // Find all books with a where clause using Op.or and Op.like
+    const books = await Book.findAll({
+      where: {
+        [Op.or]: [
+          { title: { [Op.like]: `%${search}%` } },
+          { author: { [Op.like]: `%${search}%` } },
+          { genre: { [Op.like]: `%${search}%` } },
+          { first_published: { [Op.like]: `%${search}%` } },
+        ],
+      },
+    });
+
+    // Render the view with books and the search term
+    res.render("books/all_books", { books, search });
   } catch (error) {
-    //pass the error to the error handler.
+    // Pass the error to the error handler
     next(error);
   }
 });
