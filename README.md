@@ -2,8 +2,8 @@
 
 ## Created By
 
-- Name:
-- Date Completed:
+- Name: Makeba Cappiello
+- Date Completed: 12/20/2026
 
 ---
 
@@ -11,9 +11,8 @@
 
 _List all the AI tools you utilized to complete the project._
 
-- _(AI Tool One)_
-- _(AI Tool Two)_
-- _(AI Tool Three)_
+- GitHub Copilot
+- Claude
 
 ---
 
@@ -21,9 +20,9 @@ _List all the AI tools you utilized to complete the project._
 
 _Describe what parts of the project went smoothly or turned out well. This could include specific features, code organization, approaches to prompts or workflow habits._
 
-- _(What Worked 1)_
-- _(What Worked 2)_
-- _(What Worked 3)_
+- Copilot's search and pagination code worked on the first test
+- Copying the books pattern to patrons
+- Testing and committing after every step
 
 ---
 
@@ -31,9 +30,11 @@ _Describe what parts of the project went smoothly or turned out well. This could
 
 _Explain what parts of the project were challenging or didn't go as planned. Did you hit bugs, confusion, or dead ends?_
 
-- _(What Didn't Work 1)_
-- _(What Didn't Work 2)_
-- _(What Didn't Work 3)_
+- Copilot replaced the whole patrons.js, and routes went missing
+- op vs Op, and replace-all turning Op.or into Op.like
+- Leftover old lines caused a SyntaxError
+- Copilot's first code used res.json instead of res.render
+- Pug indentation errors
 
 ---
 
@@ -43,14 +44,14 @@ _Explain what parts of the project were challenging or didn't go as planned. Did
 
 _What were the benefits of using an AI assistant during this project?_
 
-- _(Benefit 1)_
-- _(Benefit 2)_
-- _(Benefit 3)_
+- AI worked like an assistant. It helped me write code fast.
+- AI helped me find and fix errors quickly, like catching a missing `Op` import.
 
 ### Cons
 
 _What were the downsides, limitations, or challenges when relying on AI during this project?_
 
-- _(Downside 1)_
-- _(Downside 2)_
-- _(Downside 3)_
+- I still had to check the code, notice what was missing, fix the mistakes
+- It's the longest I've ever taken to complete a project
+- Sometimes I would receive suggestions that were not anything near what I needed with Copilot
+- Both AIs were not consistent with each other at some times
