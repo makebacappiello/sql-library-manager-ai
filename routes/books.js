@@ -5,14 +5,23 @@ const { Op } = require("sequelize");
 
 const router = express.Router();
 
-// GET all books
+// GET all books with pagination
 router.get("/", async (req, res, next) => {
   try {
-    // Get the search word from req.query.search or default to an empty string
+    // Get the search term from req.query.search or default to an empty string
     const search = req.query.search || "";
 
-    // Find all books with a where clause using Op.or and Op.like
-    const books = await Book.findAll({
+    // Get the page number from req.query.page or default to 1
+    const page = parseInt(req.query.page) || 1;
+
+    // Set the limit (number of books per page)
+    const limit = 10;
+
+    // Calculate the offset (how many books to skip)
+    const offset = (page - 1) * limit;
+
+    // Use findAndCountAll to get the total count and the books for this page
+    const { count, rows } = await Book.findAndCountAll({
       where: {
         [Op.or]: [
           { title: { [Op.like]: `%${search}%` } },
@@ -21,10 +30,15 @@ router.get("/", async (req, res, next) => {
           { first_published: { [Op.like]: `%${search}%` } },
         ],
       },
+      limit,
+      offset,
     });
 
-    // Render the view with books and the search term
-    res.render("books/all_books", { books, search });
+    // Calculate the total number of pages
+    const totalPages = Math.ceil(count / limit);
+
+    // Render the view with books, search, page, and totalPages
+    res.render("books/all_books", { books: rows, search, page, totalPages });
   } catch (error) {
     // Pass the error to the error handler
     next(error);
