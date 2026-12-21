@@ -7,15 +7,26 @@ const Patron = require("../models").Patron;
 // GET all loans
 router.get("/", async (req, res, next) => {
   try {
-    // Find all loans and include associated Book and Patron models
     const loans = await Loan.findAll({
       include: [Book, Patron],
     });
-
-    // Render the loans view with the loans data
     res.render("loans/all_loans", { loans });
   } catch (error) {
-    // Pass the error to the error handler
+    next(error);
+  }
+});
+
+// GET active loans (where returned_on is null)
+router.get("/active", async (req, res, next) => {
+  try {
+    const loans = await Loan.findAll({
+      where: {
+        returned_on: null, // Find loans where returned_on is null
+      },
+      include: [Book, Patron],
+    });
+    res.render("loans/active_loans", { loans });
+  } catch (error) {
     next(error);
   }
 });
