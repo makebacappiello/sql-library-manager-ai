@@ -5,7 +5,8 @@ const { Model } = require("sequelize");
 module.exports = (sequelize, DataTypes) => {
   class Book extends Model {
     static associate(models) {
-      // Define associations here if needed
+      // A Book has many Loans
+      Book.hasMany(models.Loan, { foreignKey: "book_id" });
     }
   }
 
