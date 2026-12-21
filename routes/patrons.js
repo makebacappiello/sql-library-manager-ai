@@ -1,13 +1,32 @@
 const express = require("express");
 const router = express.Router();
+const { Op } = require("sequelize"); // Bring in Op
 const Patron = require("../models").Patron;
 
 // GET all patrons
 router.get("/", async (req, res, next) => {
   try {
-    const patrons = await Patron.findAll();
-    res.render("patrons/all_patrons", { patrons });
+    // Get the search word from req.query.search or default to an empty string
+    const search = req.query.search || "";
+
+    // Find all patrons with a where clause using Op.or and Op.like
+    const patrons = await Patron.findAll({
+      where: {
+        [Op.or]: [
+          { first_name: { [Op.like]: `%${search}%` } },
+          { last_name: { [Op.like]: `%${search}%` } },
+          { address: { [Op.like]: `%${search}%` } },
+          { email: { [Op.like]: `%${search}%` } },
+          { library_id: { [Op.like]: `%${search}%` } },
+          { zip_code: { [Op.like]: `%${search}%` } },
+        ],
+      },
+    });
+
+    // Render the view with patrons and the search term
+    res.render("patrons/all_patrons", { patrons, search });
   } catch (error) {
+    // Pass the error to the error handler
     next(error);
   }
 });
