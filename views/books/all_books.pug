@@ -26,3 +26,8 @@ block content
             else
                 tr
                     td(colspan="4") No results found
+    nav.pagination
+        ul
+            - for (let i = 1; i <= totalPages; i++)
+                li(class=i === page ? "active" : "")
+                    a(href=`/books?page=${i}&search=${search}`)= i
