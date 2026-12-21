@@ -1,0 +1,37 @@
+extends ../layout
+
+block content
+    h1 Overdue Loans
+    p
+        a(href="/loans/new" class="button") Create New Loan
+    p.filters
+        strong Filters:
+        a(href="/loans") All |
+        a(href="/loans/overdue") Overdue |
+        a(href="/loans/active") Active
+    table
+        thead
+            tr
+                th Book
+                th Patron
+                th Loaned on
+                th Return by
+                th Returned on
+                th Action
+        tbody
+            if loans.length > 0
+                each loan in loans
+                    tr
+                        td
+                            a(href=`/books/${loan.Book.id}`)= loan.Book.title
+                        td
+                            a(href=`/patrons/${loan.Patron.id}`)= `${loan.Patron.first_name} ${loan.Patron.last_name}`
+                        td= loan.loaned_on
+                        td= loan.return_by
+                        td= loan.returned_on || ""
+                        td
+                            if !loan.returned_on
+                                a(href=`/loans/${loan.id}/return` class="button") Return Book
+            else
+                tr
+                    td(colspan="6") No results found
