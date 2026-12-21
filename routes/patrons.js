@@ -3,14 +3,23 @@ const router = express.Router();
 const { Op } = require("sequelize"); // Bring in Op
 const Patron = require("../models").Patron;
 
-// GET all patrons
+// GET all patrons with pagination
 router.get("/", async (req, res, next) => {
   try {
-    // Get the search word from req.query.search or default to an empty string
+    // Get the search term from req.query.search or default to an empty string
     const search = req.query.search || "";
 
-    // Find all patrons with a where clause using Op.or and Op.like
-    const patrons = await Patron.findAll({
+    // Get the page number from req.query.page or default to 1
+    const page = parseInt(req.query.page) || 1;
+
+    // Set the limit (number of patrons per page)
+    const limit = 10;
+
+    // Calculate the offset (how many patrons to skip)
+    const offset = (page - 1) * limit;
+
+    // Use findAndCountAll to get the total count and the patrons for this page
+    const { count, rows } = await Patron.findAndCountAll({
       where: {
         [Op.or]: [
           { first_name: { [Op.like]: `%${search}%` } },
@@ -21,10 +30,20 @@ router.get("/", async (req, res, next) => {
           { zip_code: { [Op.like]: `%${search}%` } },
         ],
       },
+      limit,
+      offset,
     });
 
-    // Render the view with patrons and the search term
-    res.render("patrons/all_patrons", { patrons, search });
+    // Calculate the total number of pages
+    const totalPages = Math.ceil(count / limit);
+
+    // Render the view with patrons, search, page, and totalPages
+    res.render("patrons/all_patrons", {
+      patrons: rows,
+      search,
+      page,
+      totalPages,
+    });
   } catch (error) {
     // Pass the error to the error handler
     next(error);
