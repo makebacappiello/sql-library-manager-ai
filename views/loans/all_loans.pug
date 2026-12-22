@@ -4,6 +4,9 @@ block content
     h1 Loans
     div.create-search-container
         a(href="/loans/new" class="button") Create New Loan
+        form(method="get")
+            input(type="search", id="search", name="search", placeholder="Search...", value=search)
+            button(type="submit", class="search-btn") Search
     p.filters
         strong Filters:
         a(href="/loans") All |
@@ -19,15 +22,24 @@ block content
                 th Returned on
                 th Action
         tbody
-            each loan in loans
+            if loans.length > 0
+                each loan in loans
+                    tr
+                        td
+                            a(href=`/books/${loan.Book.id}`)= loan.Book.title
+                        td
+                            a(href=`/patrons/${loan.Patron.id}`)= `${loan.Patron.first_name} ${loan.Patron.last_name}`
+                        td= loan.loaned_on
+                        td= loan.return_by
+                        td= loan.returned_on || ""
+                        td
+                            if !loan.returned_on
+                                a(href=`/loans/${loan.id}/return` class="button") Return Book
+            else
                 tr
-                    td
-                        a(href=`/books/${loan.Book.id}`)= loan.Book.title
-                    td
-                        a(href=`/patrons/${loan.Patron.id}`)= `${loan.Patron.first_name} ${loan.Patron.last_name}`
-                    td= loan.loaned_on
-                    td= loan.return_by
-                    td= loan.returned_on || ""
-                    td
-                        if !loan.returned_on
-                            a(href=`/loans/${loan.id}/return` class="button") Return Book
+                    td(colspan="6") No results found
+    nav.pagination
+        ul
+            - for (let i = 1; i <= totalPages; i++)
+                li(class=i === page ? "active" : "")
+                    a(href=`/loans?page=${i}&search=${search}`)= i

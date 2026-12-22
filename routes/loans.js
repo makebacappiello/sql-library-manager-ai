@@ -5,18 +5,37 @@ const Loan = require("../models").Loan;
 const Book = require("../models").Book;
 const Patron = require("../models").Patron;
 
-// GET all loans
+// GET all loans with search and pagination
 router.get("/", async (req, res, next) => {
   try {
-    const loans = await Loan.findAll({
+    // Get the search term and page number
+    const search = req.query.search || "";
+    const page = parseInt(req.query.page) || 1;
+    const limit = 10;
+    const offset = (page - 1) * limit;
+
+    // Search by book title or patron name, and get one page of loans
+    const { count, rows } = await Loan.findAndCountAll({
       include: [Book, Patron],
+      where: {
+        [Op.or]: [
+          { "$Book.title$": { [Op.like]: `%${search}%` } },
+          { "$Patron.first_name$": { [Op.like]: `%${search}%` } },
+          { "$Patron.last_name$": { [Op.like]: `%${search}%` } },
+        ],
+      },
+      limit,
+      offset,
     });
-    res.render("loans/all_loans", { loans });
+
+    // Calculate the total number of pages
+    const totalPages = Math.ceil(count / limit);
+
+    res.render("loans/all_loans", { loans: rows, search, page, totalPages });
   } catch (error) {
     next(error);
   }
 });
-
 // GET active loans (where returned_on is null)
 router.get("/active", async (req, res, next) => {
   try {
