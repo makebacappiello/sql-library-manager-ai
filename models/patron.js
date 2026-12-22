@@ -4,12 +4,13 @@ const { Model } = require("sequelize");
 
 module.exports = (sequelize, DataTypes) => {
   class Patron extends Model {
+    //a patron can have many loans
     static associate(models) {
-      // A Patron has many Loans
       Patron.hasMany(models.Loan, { foreignKey: "patron_id" });
     }
   }
 
+  //patron fields, with name, email and library id required
   Patron.init(
     {
       id: {

@@ -1,11 +1,11 @@
 const express = require("express");
 const router = express.Router();
-const { Op } = require("sequelize"); // Bring in Op
+const { Op } = require("sequelize");
 const Loan = require("../models").Loan;
 const Book = require("../models").Book;
 const Patron = require("../models").Patron;
 
-// Helper function to generate a date in YYYY-MM-DD format
+//make a YYYY-MM-DD date from the local clock, plus any extra days
 function generateDate(daysToAdd = 0) {
   const date = new Date();
   date.setDate(date.getDate() + daysToAdd);
@@ -15,16 +15,15 @@ function generateDate(daysToAdd = 0) {
   return `${year}-${month}-${day}`;
 }
 
-// GET all loans with search and pagination
+//show all loans, with search and pages
 router.get("/", async (req, res, next) => {
   try {
-    // Get the search term and page number
     const search = req.query.search || "";
     const page = parseInt(req.query.page) || 1;
     const limit = 10;
     const offset = (page - 1) * limit;
 
-    // Search by book title or patron name, and get one page of loans
+    //search by book title or patron name
     const { count, rows } = await Loan.findAndCountAll({
       include: [Book, Patron],
       where: {
@@ -38,7 +37,6 @@ router.get("/", async (req, res, next) => {
       offset,
     });
 
-    // Calculate the total number of pages
     const totalPages = Math.ceil(count / limit);
 
     res.render("loans/all_loans", { loans: rows, search, page, totalPages });
@@ -46,13 +44,12 @@ router.get("/", async (req, res, next) => {
     next(error);
   }
 });
-// GET active loans (where returned_on is null)
+
+//show loans that are still out
 router.get("/active", async (req, res, next) => {
   try {
     const loans = await Loan.findAll({
-      where: {
-        returned_on: null, // Find loans where returned_on is null
-      },
+      where: { returned_on: null },
       include: [Book, Patron],
     });
     res.render("loans/active_loans", { loans });
@@ -61,15 +58,14 @@ router.get("/active", async (req, res, next) => {
   }
 });
 
-// GET overdue loans (where returned_on is null and return_by is less than today)
+//show loans that are still out and past their return date
 router.get("/overdue", async (req, res, next) => {
   try {
-    // Get today's date as a YYYY-MM-DD string
     const today = generateDate();
     const loans = await Loan.findAll({
       where: {
-        returned_on: null, // Loan has not been returned
-        return_by: { [Op.lt]: today }, // Loan is overdue
+        returned_on: null,
+        return_by: { [Op.lt]: today },
       },
       include: [Book, Patron],
     });
@@ -79,24 +75,20 @@ router.get("/overdue", async (req, res, next) => {
   }
 });
 
-// GET new loan form (books not checked out, patrons sorted by library_id)
+//show the new loan form
 router.get("/new", async (req, res, next) => {
   try {
-    // Find all loans that are still out
+    //only books that are not checked out, a to z
     const activeLoans = await Loan.findAll({
       where: { returned_on: null },
     });
-
-    // Make a list of the ids of books that are checked out
     const loanedBookIds = activeLoans.map((loan) => loan.book_id);
-
-    // Find books that are not checked out, sorted by title
     const books = await Book.findAll({
       where: { id: { [Op.notIn]: loanedBookIds } },
       order: [["title", "ASC"]],
     });
 
-    // Find all patrons, sorted by library_id
+    //all patrons, by library id
     const patrons = await Patron.findAll({
       order: [["library_id", "ASC"]],
     });
@@ -107,30 +99,23 @@ router.get("/new", async (req, res, next) => {
   }
 });
 
-// POST create new loan
+//save a new loan
 router.post("/new", async (req, res, next) => {
   try {
-    // Find the book and patron by their IDs
+    //check that the book and patron really exist
     const book = await Book.findByPk(req.body.book_id);
     const patron = await Patron.findByPk(req.body.patron_id);
 
-    // If either book or patron is not found, show the form again with an error
+    //if not, show the form again with error messages
     if (!book || !patron) {
-      // Find all loans that are still out
       const activeLoans = await Loan.findAll({
         where: { returned_on: null },
       });
-
-      // Make a list of the ids of books that are checked out
       const loanedBookIds = activeLoans.map((loan) => loan.book_id);
-
-      // Find books that are not checked out, sorted by title
       const books = await Book.findAll({
         where: { id: { [Op.notIn]: loanedBookIds } },
         order: [["title", "ASC"]],
       });
-
-      // Find all patrons, sorted by library_id
       const patrons = await Patron.findAll({
         order: [["library_id", "ASC"]],
       });
@@ -142,71 +127,51 @@ router.post("/new", async (req, res, next) => {
       return res.render("loans/new_loan", { books, patrons, errors });
     }
 
-    // Get today's date
-    const today = generateDate();
-    // Calculate the return_by date (7 days later)
-    const return_by = generateDate(7);
+    //loaned today, due back in 7 days
+    req.body.loaned_on = generateDate();
+    req.body.return_by = generateDate(7);
 
-    // Add loaned_on and return_by to req.body
-    req.body.loaned_on = today;
-    req.body.return_by = return_by;
-
-    // Create the new loan
     await Loan.create(req.body);
-
-    // Redirect to /loans after successful creation
     res.redirect("/loans");
   } catch (error) {
-    // Pass any errors to the error handler
     next(error);
   }
 });
 
-// GET return loan form
+//show the return book form, or a 404
 router.get("/:id/return", async (req, res, next) => {
   try {
-    // Find the loan by its ID, including associated Book and Patron
     const loan = await Loan.findByPk(req.params.id, {
       include: [Book, Patron],
     });
-
-    // Get today's date as a YYYY-MM-DD string
     const today = generateDate();
+
     if (loan) {
-      // If the loan is found, render the return_book view
       res.render("loans/return_book", { loan, today });
     } else {
-      // If the loan is not found, create a 404 error
       const error = new Error("Loan not found");
       error.status = 404;
       throw error;
     }
   } catch (error) {
-    // Pass any errors to the error handler
     next(error);
   }
 });
 
-// POST return book (set returned_on to today)
+//mark a loan as returned today
 router.post("/:id/return", async (req, res, next) => {
   try {
-    // Find the loan by its ID
     const loan = await Loan.findByPk(req.params.id);
 
-    // Get today's date as a YYYY-MM-DD string
-    const today = generateDate();
     if (loan) {
-      // If the loan is found, mark it as returned today
-      await loan.update({ returned_on: today });
+      await loan.update({ returned_on: generateDate() });
       res.redirect("/loans");
     } else {
-      // If the loan is not found, create a 404 error
       const error = new Error("Loan not found");
       error.status = 404;
       throw error;
     }
   } catch (error) {
-    // Pass any errors to the error handler
     next(error);
   }
 });

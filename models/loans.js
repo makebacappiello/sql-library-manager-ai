@@ -4,15 +4,14 @@ const { Model } = require("sequelize");
 
 module.exports = (sequelize, DataTypes) => {
   class Loan extends Model {
+    //each loan has one book and one patron
     static associate(models) {
-      // A Loan belongs to a Book
       Loan.belongsTo(models.Book, { foreignKey: "book_id" });
-
-      // A Loan belongs to a Patron
       Loan.belongsTo(models.Patron, { foreignKey: "patron_id" });
     }
   }
 
+  //loan fields, with book, patron and dates required (returned_on stays empty until the book is back)
   Loan.init(
     {
       id: {
@@ -70,14 +69,14 @@ module.exports = (sequelize, DataTypes) => {
       },
       returned_on: {
         type: DataTypes.DATEONLY,
-        allowNull: true, // Not required
+        allowNull: true,
       },
     },
     {
       sequelize,
       modelName: "Loan",
-      tableName: "loans", // Matches the loans table in library.db
-      timestamps: false, // Disable timestamps
+      tableName: "loans",
+      timestamps: false,
     }
   );
 

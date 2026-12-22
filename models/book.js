@@ -4,12 +4,13 @@ const { Model } = require("sequelize");
 
 module.exports = (sequelize, DataTypes) => {
   class Book extends Model {
+    //a book can be loaned many times
     static associate(models) {
-      // A Book has many Loans
       Book.hasMany(models.Loan, { foreignKey: "book_id" });
     }
   }
 
+  //book fields, with title and author required
   Book.init(
     {
       id: {
@@ -51,8 +52,8 @@ module.exports = (sequelize, DataTypes) => {
     {
       sequelize,
       modelName: "Book",
-      tableName: "Books", // Optional: specify table name explicitly
-      timestamps: false, // Optional: disable timestamps if not needed
+      tableName: "Books",
+      timestamps: false,
     }
   );
 
