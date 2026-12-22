@@ -25,3 +25,26 @@ block content
             input(type="text", name="zip_code", id="zip_code", value=patron.zip_code)
         p
             input(type="submit", value="Update")
+    if patron.Loans
+        h2 Loan History
+        table
+            thead
+                tr
+                    th Book
+                    th Patron
+                    th Loaned on
+                    th Return by
+                    th Returned on
+                    th Action
+            tbody
+                each loan in patron.Loans
+                    tr
+                        td
+                            a(href=`/books/${loan.Book.id}`)= loan.Book.title
+                        td= `${patron.first_name} ${patron.last_name}`
+                        td= loan.loaned_on
+                        td= loan.return_by
+                        td= loan.returned_on || ""
+                        td
+                            if !loan.returned_on
+                                a(href=`/loans/${loan.id}/return` class="button") Return Book

@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const { Op } = require("sequelize"); // Bring in Op
 const Patron = require("../models").Patron;
+const Loan = require("../models").Loan;
+const Book = require("../models").Book;
 
 // GET all patrons with pagination
 router.get("/", async (req, res, next) => {
@@ -88,8 +90,9 @@ router.post("/new", async (req, res, next) => {
 router.get("/:id", async (req, res, next) => {
   try {
     // Find the patron by its ID
-    const patron = await Patron.findByPk(req.params.id);
-
+    const patron = await Patron.findByPk(req.params.id, {
+      include: [{ model: Loan, include: [Book] }],
+    });
     if (patron) {
       // Render the update patron form if the patron is found
       res.render("patrons/update_patron", { patron });
