@@ -5,6 +5,16 @@ const Loan = require("../models").Loan;
 const Book = require("../models").Book;
 const Patron = require("../models").Patron;
 
+// Helper function to generate a date in YYYY-MM-DD format
+function generateDate(daysToAdd = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysToAdd);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 // GET all loans with search and pagination
 router.get("/", async (req, res, next) => {
   try {
@@ -55,8 +65,7 @@ router.get("/active", async (req, res, next) => {
 router.get("/overdue", async (req, res, next) => {
   try {
     // Get today's date as a YYYY-MM-DD string
-    const today = new Date().toISOString().split("T")[0];
-
+    const today = generateDate();
     const loans = await Loan.findAll({
       where: {
         returned_on: null, // Loan has not been returned
@@ -133,13 +142,10 @@ router.post("/new", async (req, res, next) => {
       return res.render("loans/new_loan", { books, patrons, errors });
     }
 
-    // Get today's date as a YYYY-MM-DD string
-    const today = new Date().toISOString().split("T")[0];
-
+    // Get today's date
+    const today = generateDate();
     // Calculate the return_by date (7 days later)
-    const returnByDate = new Date();
-    returnByDate.setDate(returnByDate.getDate() + 7);
-    const return_by = returnByDate.toISOString().split("T")[0];
+    const return_by = generateDate(7);
 
     // Add loaned_on and return_by to req.body
     req.body.loaned_on = today;
@@ -165,8 +171,7 @@ router.get("/:id/return", async (req, res, next) => {
     });
 
     // Get today's date as a YYYY-MM-DD string
-    const today = new Date().toISOString().split("T")[0];
-
+    const today = generateDate();
     if (loan) {
       // If the loan is found, render the return_book view
       res.render("loans/return_book", { loan, today });
@@ -189,8 +194,7 @@ router.post("/:id/return", async (req, res, next) => {
     const loan = await Loan.findByPk(req.params.id);
 
     // Get today's date as a YYYY-MM-DD string
-    const today = new Date().toISOString().split("T")[0];
-
+    const today = generateDate();
     if (loan) {
       // If the loan is found, mark it as returned today
       await loan.update({ returned_on: today });
